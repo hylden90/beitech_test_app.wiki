@@ -9,22 +9,31 @@ BEGIN;
 --
 CREATE TABLE "orders_customer" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(200) NOT NULL, "email" varchar(200) NOT NULL);
 --
+-- Create model Order
+--
+CREATE TABLE "orders_order" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "total_price" integer NOT NULL, "creation_date" datetime NOT NULL, "customer_id" integer NOT NULL REFERENCES "orders_customer" ("id") DEFERRABLE INITIALLY DEFERRED);
+--
 -- Create model Product
 --
 CREATE TABLE "orders_product" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(200) NOT NULL, "price" integer NOT NULL);
 --
--- Create model Order
+-- Create model OrderProducts
 --
-CREATE TABLE "orders_order" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "total_price" integer NOT NULL, "creation_date" datetime NOT NULL, "customer_id_id" integer NOT NULL REFERENCES "orders_customer" ("id") DEFERRABLE INITIALLY DEFERRED);
-CREATE TABLE "orders_order_products" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "order_id" integer NOT NULL REFERENCES "orders_order" ("id") DEFERRABLE INITIALLY DEFERRED, "product_id" integer NOT NULL REFERENCES "orders_product" ("id") DEFERRABLE INITIALLY DEFERRED);
+CREATE TABLE "orders_orderproducts" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "quantity" integer NOT NULL, "order_id" integer NOT NULL REFERENCES "orders_order" ("id") DEFERRABLE INITIALLY DEFERRED, "product_id" integer NOT NULL REFERENCES "orders_product" ("id") DEFERRABLE INITIALLY DEFERRED);
+--
+-- Add field products to order
+--
+CREATE TABLE "new__orders_order" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "total_price" integer NOT NULL, "creation_date" datetime NOT NULL, "customer_id" integer NOT NULL REFERENCES "orders_customer" ("id") DEFERRABLE INITIALLY DEFERRED);
+INSERT INTO "new__orders_order" ("id", "total_price", "creation_date", "customer_id") SELECT "id", "total_price", "creation_date", "customer_id" FROM "orders_order";
+DROP TABLE "orders_order";
+ALTER TABLE "new__orders_order" RENAME TO "orders_order";
+CREATE INDEX "orders_orderproducts_order_id_b2226dca" ON "orders_orderproducts" ("order_id");
+CREATE INDEX "orders_orderproducts_product_id_0e2f6e40" ON "orders_orderproducts" ("product_id");
+CREATE INDEX "orders_order_customer_id_0b76f6a4" ON "orders_order" ("customer_id");
 --
 -- Add field allowed_products to customer
 --
 CREATE TABLE "orders_products_availability" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "customer_id" integer NOT NULL REFERENCES "orders_customer" ("id") DEFERRABLE INITIALLY DEFERRED, "product_id" integer NOT NULL REFERENCES "orders_product" ("id") DEFERRABLE INITIALLY DEFERRED);
-CREATE INDEX "orders_order_customer_id_id_4ea7b258" ON "orders_order" ("customer_id_id");
-CREATE UNIQUE INDEX "orders_order_products_order_id_product_id_fe0cbca8_uniq" ON "orders_order_products" ("order_id", "product_id");
-CREATE INDEX "orders_order_products_order_id_8e4486fb" ON "orders_order_products" ("order_id");
-CREATE INDEX "orders_order_products_product_id_03fb56a7" ON "orders_order_products" ("product_id");
 CREATE UNIQUE INDEX "orders_products_availability_customer_id_product_id_c27b57fa_uniq" ON "orders_products_availability" ("customer_id", "product_id");
 CREATE INDEX "orders_products_availability_customer_id_ccb6b21a" ON "orders_products_availability" ("customer_id");
 CREATE INDEX "orders_products_availability_product_id_63095523" ON "orders_products_availability" ("product_id");
